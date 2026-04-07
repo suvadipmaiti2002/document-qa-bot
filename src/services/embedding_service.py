@@ -1,24 +1,29 @@
 from google import genai
-from src.config import GEMINI_API_KEY
 from google.genai import types
-client = genai.Client(api_key=GEMINI_API_KEY)
+from src.config import AppConfig
 
-def embed_texts(texts: list[str]):
-    response = client.models.embed_content(
-        model="gemini-embedding-001",
-        contents=texts,
-        config=types.EmbedContentConfig(output_dimensionality=768)
-    )
-    emb = response.embeddings[0].values
-    print("Embedding length:", len(emb)) 
-    return [emb.values for emb in response.embeddings]
 
-def embed_query(query: str):
-    response = client.models.embed_content(
-        model="gemini-embedding-001",
-        contents=query,
-        config=types.EmbedContentConfig(output_dimensionality=768)
-    )
-    emb = response.embeddings[0].values
-    print("Embedding length:", len(emb)) 
-    return emb
+class EmbeddingService:
+    def __init__(self):
+        self.client = genai.Client(api_key=AppConfig.GEMINI_API_KEY)
+        self.model = "gemini-embedding-001"
+        self.dimensions = 768
+
+    def embed_texts(self, texts: list[str]) -> list[list[float]]:
+        response = self.client.models.embed_content(
+            model=self.model,
+            contents=texts,
+            config=types.EmbedContentConfig(output_dimensionality=self.dimensions)
+        )
+        print("Embedding length:", len(response.embeddings[0].values))
+        return [emb.values for emb in response.embeddings]
+
+    def embed_query(self, query: str) -> list[float]:
+        response = self.client.models.embed_content(
+            model=self.model,
+            contents=query,
+            config=types.EmbedContentConfig(output_dimensionality=self.dimensions)
+        )
+        emb = response.embeddings[0].values
+        print("Embedding length:", len(emb))
+        return emb

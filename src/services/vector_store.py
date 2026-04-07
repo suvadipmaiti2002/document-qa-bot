@@ -1,26 +1,26 @@
 import uuid
-from src.utils.pinecone_client import index
+from src.utils.pinecone_client import PineconeClient
 
-def upsert_vectors(chunks, embeddings, filename):
-    vectors = []
 
-    for chunk, emb in zip(chunks, embeddings):
-        vectors.append({
-            "id": str(uuid.uuid4()),
-            "values": emb,
-            "metadata": {
-                "text": chunk,
-                "source": filename
+class VectorStore:
+    def __init__(self):
+        self.index = PineconeClient().index
+
+    def upsert_vectors(self, chunks: list[str], embeddings: list[list[float]], filename: str) -> None:
+        vectors = [
+            {
+                "id": str(uuid.uuid4()),
+                "values": emb,
+                "metadata": {"text": chunk, "source": filename}
             }
-        })
+            for chunk, emb in zip(chunks, embeddings)
+        ]
+        self.index.upsert(vectors=vectors)
 
-    index.upsert(vectors=vectors)
-
-
-def query_vectors(query_embedding, top_k=2):
-    print("Query embedding:", query_embedding)
-    return index.query(
-        vector=query_embedding,
-        top_k=top_k,
-        include_metadata=True
-    )
+    def query_vectors(self, query_embedding: list[float], top_k: int = 5):
+        print("Query embedding:", query_embedding)
+        return self.index.query(
+            vector=query_embedding,
+            top_k=top_k,
+            include_metadata=True
+        )

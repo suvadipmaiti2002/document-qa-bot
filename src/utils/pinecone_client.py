@@ -1,5 +1,8 @@
 from pinecone import Pinecone
-from src.config import PINECONE_API_KEY, INDEX_NAME
+from src.config import AppConfig
 
-pc = Pinecone(api_key=PINECONE_API_KEY)
-index = pc.Index(INDEX_NAME)
+
+class PineconeClient:
+    def __init__(self):
+        pc = Pinecone(api_key=AppConfig.PINECONE_API_KEY)
+        self.index = pc.Index(AppConfig.INDEX_NAME)

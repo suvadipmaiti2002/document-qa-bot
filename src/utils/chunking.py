@@ -1,10 +1,15 @@
-def chunk_text(text: str, chunk_size=500, overlap=100):
-    chunks = []
-    start = 0
+class TextChunker:
+    def __init__(self, chunk_size: int = 500, overlap: int = 100):
+        self.chunk_size = chunk_size
+        self.overlap = overlap
 
-    while start < len(text):
-        end = start + chunk_size
-        chunks.append(text[start:end])
-        start += chunk_size - overlap
+    def chunk(self, text: str) -> list[str]:
+        chunks = []
+        start = 0
 
-    return chunks
+        while start < len(text):
+            end = start + self.chunk_size
+            chunks.append(text[start:end])
+            start += self.chunk_size - self.overlap
+
+        return chunks

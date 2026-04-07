@@ -1,12 +1,17 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from src.services.rag_service import generate_answer
+from src.services.rag_service import RAGService
 
-router = APIRouter()
 
 class QueryRequest(BaseModel):
     query: str
 
-@router.post("/ask")
-def ask(req: QueryRequest):
-    return {"data": generate_answer(req.query)}
+
+class QueryRouter:
+    def __init__(self):
+        self.router = APIRouter()
+        self.rag_service = RAGService()
+        self.router.add_api_route("/ask", self.ask, methods=["POST"])
+
+    def ask(self, req: QueryRequest):
+        return {"data": self.rag_service.generate_answer(req.query)}

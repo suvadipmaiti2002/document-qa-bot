@@ -9,4 +9,4 @@ class QueryRequest(BaseModel):
 
 @router.post("/ask")
 def ask(req: QueryRequest):
-    return {"answer": generate_answer(req.query)}
+    return {"data": generate_answer(req.query)}

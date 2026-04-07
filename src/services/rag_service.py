@@ -8,14 +8,22 @@ client = genai.Client(api_key=GEMINI_API_KEY)
 
 def generate_answer(query: str):
     query_embedding = embed_query(query)
-    for m in client.models.list():
-        print(m.name)
+    # for m in client.models.list():
+    #     print(m.name)
     results = query_vectors(query_embedding)
-    print(results)
+    print("Results:", results)
+    matches = [
+        {
+            "score": match.get("score"),
+            "source": (match.get("metadata") or {}).get("source"),
+            "text": (match.get("metadata") or {}).get("text"),
+        }
+        for match in (results.get("matches") or [])
+    ]
     context = "\n".join(
         match["metadata"]["text"] for match in results["matches"]
     )
-
+    print("Context:", context)
     prompt = f"""
     You are a helpful assistant.
 
@@ -35,5 +43,5 @@ def generate_answer(query: str):
         model="gemini-2.5-flash",
         contents=prompt
     )
-
-    return response.text
+    print("Response:", response)
+    return {"answer": response.text, "matches": matches}

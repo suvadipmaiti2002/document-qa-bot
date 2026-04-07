@@ -17,8 +17,8 @@ def upsert_vectors(chunks, embeddings, filename):
     index.upsert(vectors=vectors)
 
 
-def query_vectors(query_embedding, top_k=5):
-    print(query_embedding)
+def query_vectors(query_embedding, top_k=2):
+    print("Query embedding:", query_embedding)
     return index.query(
         vector=query_embedding,
         top_k=top_k,
